@@ -30,6 +30,10 @@
 /Assets/StreamingAssets/AIData/*
 !/Assets/StreamingAssets/AIData/ALL AI.txt
 !/Assets/StreamingAssets/AIData/ALL AI.txt.meta
+!/Assets/StreamingAssets/AIData/LLM/
+!/Assets/StreamingAssets/AIData/LLM.meta
+# Original guides and blog posts belong to their authors: keep them local.
+/Assets/StreamingAssets/AIData/LLM/**/_sources/
 
 .DS_Store
 anthropic_api_key.txt

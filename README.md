@@ -23,6 +23,10 @@ The plan also decides directly, until the AI's next turn:
 
 Effect choices that come up mid-action (targets, searches triggered by a card) still use the simulator's scripted AI (AIVersion6). AIVersion6 also takes over the main or attack phase if the executor gives two unusable answers, and the whole turn if the strategist call fails.
 
+### Knowledge folder
+
+What the AI knows beyond the cards lives in plain Markdown files in `Assets/StreamingAssets/AIData/LLM/`: a rules summary, glossary, general principles, cancel probabilities, phase guidance, deck guides (`decks/<deck name>/`), opponent deck guides (`opponents/<deck name>/`) and example turns. Edit them or add your own; changes apply from the next game. See the folder's README for what is loaded when. Original guides and blog posts go in `_sources/` folders, which aren't loaded or committed.
+
 During a game, a window shows the AI's thinking as it streams in, its plan, each decision and the cost per turn.
 
 ## Install

@@ -48,15 +48,7 @@ Keep game_notes as your memory between turns. You get them back next turn togeth
 
 Use exact card names from the deck list. Only name cards that are actually in the zone the decision draws from. Cards in hand marked ""can't play yet"" fail a level, color or stock requirement right now (the reason is given); don't plan to play them this turn unless clocking would fix it, for example by leveling up or putting the needed color into your level or clock. Everything else in hand is playable. Remember the clock phase comes before the main phase: if you clock, you draw 2 first.
 
-General Weiss Schwarz principles to apply (they're judgment calls, not absolute rules):
-- Hand and playables: don't empty your hand onto the field unless you can refill it next turn. Going second at level 0, don't fill all three center slots if you can't get cards back next turn: if the opponent then holds back damage and leaves you at level 0, you'll have nothing to play. Keep enough playables for your next turn.
-- Climaxes: you don't need to play one every turn. Play one when it has a combo with your attackers, when its soul is what lets you reach a damage goal, or when you have spare climaxes in hand. Otherwise keep it for a combo turn later or use it as clock fodder.
-- The opponent's clock: think about where your damage leaves them. If their level 3 or finisher turn is dangerous (finishers or healers in their deck or likely in hand, lots of stock), consider leaving them at 2-4 or 2-5 instead of 2-6, so clocking can't take them to level 3 on their own turn. Conversely, push damage hard when they're close to losing.
-- Damage and cancels: each damage instance is cancelled if a climax is revealed, so judge damage by the opponent's remaining climax density. Several small attacks spread the cancel risk; a big soul hit is all or nothing. After the opponent refreshes, their deck is climax-dense until it thins out.
-- Frontal attacks: before frontal attacking, read the defender's text for effects that punish you when it's reversed or when it reverses your character, and remember counters the opponent has shown (see your notes). Side attack or direct attack when a frontal attack would lose you a character you need, or when the battle is pointless.
-- Stock: build stock before level 3 for healers, finishers and counters. Don't spend it on low-value plays when you'll need it for your level 3 turn.
-- Refresh: refreshing costs 1 damage. Watch your deck size, and prefer refreshing when your waiting room has a good number of climaxes in it.
-- Levels: when you level up, the card you put in the level zone gives that color, so choose it to enable the cards and climaxes you'll need.";
+The knowledge section below has a rules summary, a glossary, general principles, cancel probabilities, a planning checklist, and guides for your deck and sometimes the opponent's. Treat the guides as expert advice: when they disagree with the actual board or the game log, the board and log win.";
 
 	private const string ExecutorPrimer =
 @"You play the main phase and the attacks of a Weiss Schwarz game for one player, following a gameplan written by a stronger strategist model at the start of the turn.
@@ -87,10 +79,47 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 		logPath = Path.Combine(dir, "game_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + (player.isPlayer2 ? "_p2" : "_p1") + ".log");
 	}
 
+	/// <summary>
+	/// Builds both system prompts from the primers, the deck list and the knowledge folder (StreamingAssets/AIData/LLM).
+	/// Done once per game: the result stays the same all game, so the API caches it.
+	/// </summary>
+	private void BuildPrompts(){
+		// Player 2 is the normal AI seat and uses the AI deck; player 1 is only an AI when forced, and uses "my" deck.
+		MainMenuSingleton menu = MainMenuSingleton.instance;
+		string myDeck = KnowledgeBase.DeckFolder(menu == null ? null : player.isPlayer2 ? menu.aiDeckName : menu.myDeckName);
+		string opponentDeck = KnowledgeBase.DeckFolder(menu == null ? null : player.isPlayer2 ? menu.myDeckName : menu.aiDeckName);
+		KnowledgeBase.loadedFiles.Clear();
+
+		string general = KnowledgeBase.Load("general") + KnowledgeBase.Load("phases/planning.md");
+		string deckGuide = myDeck == null ? "" : KnowledgeBase.Load("decks/" + myDeck);
+		string examples = myDeck == null ? "" : KnowledgeBase.Load("examples/" + myDeck);
+		string opponentGuide = opponentDeck == null ? "" : KnowledgeBase.Load("opponents/" + opponentDeck);
+		string executorGuide = KnowledgeBase.Load("phases/main-phase.md") + KnowledgeBase.Load("phases/attacks.md");
+		if(general.Length == 0){
+			Log("Knowledge folder not found or empty at " + KnowledgeBase.Root + "; the AI plays without its rules and principles.");
+		}
+
+		systemPrompt = RulesPrimer
+			+ "\n\n# Knowledge\n" + general
+			+ "\n# Your deck\n" + GameStateSerializer.DeckList(player)
+			// A deck guide in the knowledge folder replaces the comments at the top of the deck's AI file.
+			+ (deckGuide.Length > 0 ? "\n# Guide for your deck\n" + deckGuide
+				: deckNotes.Length > 0 ? "\n# Deck notes from the AI file author\n" + deckNotes : "")
+			+ (examples.Length > 0 ? "\n# Example turns for your deck\n" + examples : "")
+			+ (opponentGuide.Length > 0 ? "\n# Guide for the opponent's deck (" + opponentDeck + ")\n" + opponentGuide : "");
+		executorSystemPrompt = ExecutorPrimer
+			+ (executorGuide.Length > 0 ? "\n\n# Guidance\n" + executorGuide : "")
+			+ "\n\n# Your deck\n" + GameStateSerializer.DeckList(player);
+
+		string summary = "Knowledge loaded (" + KnowledgeBase.loadedFiles.Count + " files, gameplan prompt ~" + KnowledgeBase.EstimateTokens(systemPrompt)
+			+ " tokens, executor ~" + KnowledgeBase.EstimateTokens(executorSystemPrompt) + "): " + string.Join(", ", KnowledgeBase.loadedFiles);
+		Log(summary);
+		LLMThoughtsWindow.Instance.AddDecision(summary);
+	}
+
 	public override IEnumerator OnTurnStartRoutine() {
 		if(systemPrompt == null){
-			systemPrompt = RulesPrimer + "\n\n# Your deck\n" + GameStateSerializer.DeckList(player)
-				+ (deckNotes.Length > 0 ? "\n# Deck notes from the AI file author\n" + deckNotes : "");
+			BuildPrompts();
 		}
 		string state = GameStateSerializer.CurrentState(player);
 		if(plan != null){
@@ -153,7 +182,7 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			yield break;
 		}
 		if(executorSystemPrompt == null){
-			executorSystemPrompt = ExecutorPrimer + "\n\n# Your deck\n" + GameStateSerializer.DeckList(player);
+			BuildPrompts();
 		}
 
 		LLMThoughtsWindow window = LLMThoughtsWindow.Instance;
@@ -231,7 +260,7 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			yield break;
 		}
 		if(executorSystemPrompt == null){
-			executorSystemPrompt = ExecutorPrimer + "\n\n# Your deck\n" + GameStateSerializer.DeckList(player);
+			BuildPrompts();
 		}
 
 		LLMThoughtsWindow window = LLMThoughtsWindow.Instance;
