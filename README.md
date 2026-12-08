@@ -7,9 +7,9 @@ This repository is a mod: it contains only the new AI code and a small patch for
 
 ## Changes
 
-# Dec 7 2026 Made some changes to the folder structure. It looks at guides by set rather than a specific deck name for better generalization, added some guides in as a test. Played a couple games and it seems to be playing better? but still making a good amount of general gameplay mistakes. 
+#### Dec 7 2026 Made some changes to the folder structure. It looks at guides by set rather than a specific deck name for better generalization, added some guides in as a test. Played a couple games and it seems to be playing better? but still making a good amount of general gameplay mistakes. 
 
-# Dec 6 2026. Added folder structure to see if that helps with decisions, want to do things like guides by set and guides for each phase of the turn, maybe steps for gameplans at each level as well. Experimenting
+#### Dec 6 2026. Added folder structure to see if that helps with decisions, want to do things like guides by set and guides for each phase of the turn, maybe steps for gameplans at each level as well. Experimenting
 
 
 ## What it does
