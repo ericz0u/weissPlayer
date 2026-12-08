@@ -1,7 +1,7 @@
-# <Opponent deck> guide (template)
+# <Deck name> guide (template)
 
-Copy this folder to `opponents/<deck name>/`, using the exact name of the deck the opponent picks, and fill it in.
-Folders starting with `_` aren't loaded.
+Copy this folder to `sets/<set>/decks/<deck name>/`, using the exact name of the deck in the deck menu, and fill it in. Folders starting with `_` aren't loaded.
+The same guide is used when the AI plays this deck and when the AI plays against it.
 
 ## What the deck does
 - Gameplan by level:

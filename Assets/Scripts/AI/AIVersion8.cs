@@ -91,21 +91,43 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 		KnowledgeBase.loadedFiles.Clear();
 
 		string general = KnowledgeBase.Load("general") + KnowledgeBase.Load("phases/planning.md");
-		string deckGuide = myDeck == null ? "" : KnowledgeBase.Load("decks/" + myDeck);
-		string examples = myDeck == null ? "" : KnowledgeBase.Load("examples/" + myDeck);
-		string opponentGuide = opponentDeck == null ? "" : KnowledgeBase.Load("opponents/" + opponentDeck);
 		string executorGuide = KnowledgeBase.Load("phases/main-phase.md") + KnowledgeBase.Load("phases/attacks.md");
 		if(general.Length == 0){
 			Log("Knowledge folder not found or empty at " + KnowledgeBase.Root + "; the AI plays without its rules and principles.");
 		}
 
+		// Set knowledge (sets/<set>/, without the deck guides inside it) for every set either deck uses,
+		// then the guide for each deck from sets/<set>/decks/<deck name>/ if there is one.
+		List<string> mySets = KnowledgeBase.SetCodes(player.myCards.Select(c => c.GetIdentity().id));
+		List<string> opponentSets = player.opponent == null ? new List<string>()
+			: KnowledgeBase.SetCodes(player.opponent.myCards.Select(c => c.GetIdentity().id));
+		string mySetText = "";
+		foreach(string code in mySets){
+			string folder = KnowledgeBase.SetFolder(code);
+			if(folder != null){
+				mySetText += KnowledgeBase.Load(folder, "decks");
+			}
+		}
+		string opponentSetText = "";
+		foreach(string code in opponentSets.Where(c => mySets.Contains(c) == false)){
+			string folder = KnowledgeBase.SetFolder(code);
+			if(folder != null){
+				opponentSetText += KnowledgeBase.Load(folder, "decks");
+			}
+		}
+		string myDeckFolder = KnowledgeBase.DeckFolderIn(mySets, myDeck);
+		string deckGuide = myDeckFolder == null ? "" : KnowledgeBase.Load(myDeckFolder);
+		string opponentDeckFolder = KnowledgeBase.DeckFolderIn(opponentSets, opponentDeck);
+		string opponentGuide = opponentDeckFolder == null || opponentDeckFolder == myDeckFolder ? "" : KnowledgeBase.Load(opponentDeckFolder);
+
 		systemPrompt = RulesPrimer
 			+ "\n\n# Knowledge\n" + general
 			+ "\n# Your deck\n" + GameStateSerializer.DeckList(player)
+			+ (mySetText.Length > 0 ? "\n# About your deck's set (" + string.Join(", ", mySets) + ")\n" + mySetText : "")
 			// A deck guide in the knowledge folder replaces the comments at the top of the deck's AI file.
 			+ (deckGuide.Length > 0 ? "\n# Guide for your deck\n" + deckGuide
 				: deckNotes.Length > 0 ? "\n# Deck notes from the AI file author\n" + deckNotes : "")
-			+ (examples.Length > 0 ? "\n# Example turns for your deck\n" + examples : "")
+			+ (opponentSetText.Length > 0 ? "\n# About the opponent's set (" + string.Join(", ", opponentSets) + ")\n" + opponentSetText : "")
 			+ (opponentGuide.Length > 0 ? "\n# Guide for the opponent's deck (" + opponentDeck + ")\n" + opponentGuide : "");
 		executorSystemPrompt = ExecutorPrimer
 			+ (executorGuide.Length > 0 ? "\n\n# Guidance\n" + executorGuide : "")

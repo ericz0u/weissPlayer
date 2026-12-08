@@ -25,7 +25,7 @@ Effect choices that come up mid-action (targets, searches triggered by a card) s
 
 ### Knowledge folder
 
-What the AI knows beyond the cards lives in plain Markdown files in `Assets/StreamingAssets/AIData/LLM/`: a rules summary, glossary, general principles, cancel probabilities, phase guidance, deck guides (`decks/<deck name>/`), opponent deck guides (`opponents/<deck name>/`) and example turns. Edit them or add your own; changes apply from the next game. See the folder's README for what is loaded when. Original guides and blog posts go in `_sources/` folders, which aren't loaded or committed.
+What the AI knows beyond the cards lives in plain Markdown files in `Assets/StreamingAssets/AIData/LLM/`: a rules summary, glossary, general principles, cancel probabilities and phase guidance, plus knowledge organized by set (`sets/<code> <name>/`, e.g. `sets/ALL Assault Lily/`) with deck guides inside each set (`decks/<deck name>/`). Set knowledge loads whenever either player's deck uses that set. Edit the files or add your own; changes apply from the next game. See the folder's README for what is loaded when. Original guides and blog posts go in `_sources/` folders, which aren't loaded or committed.
 
 During a game, a window shows the AI's thinking as it streams in, its plan, each decision and the cost per turn.
 
