@@ -68,7 +68,7 @@ From the root of your simulator project (the folder containing `Assets/`):
    - **AI_ShionAqua_LLM**: Hololive Shion / Aqua.
    - **ALL**: Assault Lily (green / red / blue <Lily>), Shenlin + Breath After Breath at level 1, Pure White Shining Lily Yuyu + Count the Important Things burn at level 3. Its strategy notes are at the top of `Assets/StreamingAssets/AIData/ALL AI.txt`.
 
-The thinking window can be dragged, resized from its bottom-right corner, and shown or hidden with **F8**. It shows the AI's hand, so hide it if you want a fair game. Per-game logs go to `~/Library/Application Support/DefaultCompany/Weiss Schwarz/LLMAgentLogs/` on macOS.
+The thinking window can be dragged, resized from its bottom-right corner, and shown or hidden with **F8**. It shows the AI's hand, so hide it if you want a fair game. Each game writes two files to `~/Library/Application Support/DefaultCompany/Weiss Schwarz/LLMAgentLogs/` on macOS: a readable report (`game_<date>_<time>_p2.md`) with the board, the plan and every decision with its reason for each of the AI's turns, and a technical log (`.log`) with the full prompts and raw responses. The report is Markdown: it reads fine in any text editor, and VS Code's preview or GitHub shows it formatted.
 
 Rough cost per game: $0.40-$0.80 for the gameplan on Opus 5.5 at medium effort, plus $0.60-$1.20 for the main phase on Sonnet 5.5 or $0.10-$0.20 on Haiku 4.5. The thinking window shows the actual cost per turn.
 

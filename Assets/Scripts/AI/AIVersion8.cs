@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 
 /// <summary>
@@ -17,6 +18,8 @@ public class AIVersion8 : AIVersion6
 	private string systemPrompt = null;
 	private string deckNotes = "";
 	private string logPath = null;
+	/// <summary>Readable Markdown report of the game (same name as the log, .md).</summary>
+	private GameReport report = null;
 	private float gameCost = 0;
 	private string executorSystemPrompt = null;
 	private TurnLog turnLog = null;
@@ -77,6 +80,7 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 		string dir = Path.Combine(Application.persistentDataPath, "LLMAgentLogs");
 		Directory.CreateDirectory(dir);
 		logPath = Path.Combine(dir, "game_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + (player.isPlayer2 ? "_p2" : "_p1") + ".log");
+		report = new GameReport(Path.ChangeExtension(logPath, ".md"), player);
 	}
 
 	/// <summary>
@@ -137,6 +141,7 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			+ " tokens, executor ~" + KnowledgeBase.EstimateTokens(executorSystemPrompt) + "): " + string.Join(", ", KnowledgeBase.loadedFiles);
 		Log(summary);
 		LLMThoughtsWindow.Instance.AddDecision(summary);
+		report?.Header(myDeck, opponentDeck, ClaudePlanner.model, ClaudePlanner.effort, ClaudePlanner.executorModel, KnowledgeBase.loadedFiles);
 	}
 
 	public override IEnumerator OnTurnStartRoutine() {
@@ -164,12 +169,14 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 
 		LLMThoughtsWindow window = LLMThoughtsWindow.Instance;
 		window.BeginTurn("Turn " + player.game.turnCounter + " - " + ClaudePlanner.model + ", " + ClaudePlanner.effort + " effort");
+		report?.BeginTurn(player.game.turnCounter, unplannedLog);
 
 		TurnPlan newPlan = null;
 		string raw = null;
+		StringBuilder thinking = new StringBuilder();
 		float started = Time.realtimeSinceStartup;
 		yield return StartCoroutine(ClaudePlanner.RequestPlan(systemPrompt, state, (p, r) => { newPlan = p; raw = r; },
-			onThinking: window.AppendThinking,
+			onThinking: delta => { window.AppendThinking(delta); thinking.Append(delta); },
 			onText: delta => window.WritingPlan()));
 		float seconds = Time.realtimeSinceStartup - started;
 
@@ -190,9 +197,11 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			unplannedLog = "";
 			gameNotes = plan.game_notes ?? "";
 			window.ShowPlan(plan, footer);
+			report?.Plan(plan, thinking.ToString(), footer);
 			Say("Plan: " + plan.summary);
 		}else{
 			window.ShowError(raw ?? "No plan returned.");
+			report?.PlanFailed(raw ?? "No plan returned.");
 		}
 	}
 
@@ -251,7 +260,7 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			}
 
 			MainPhaseActions.Option chosen = options[choice.option];
-			Decision("Main: " + chosen.description + " - " + choice.reason + " [" + cost + "]");
+			Decision("Main: " + chosen.description, choice.reason + " [" + cost + "]");
 			if(chosen.run == null){
 				yield break;// ended the main phase
 			}
@@ -324,7 +333,7 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 				continue;
 			}
 			MainPhaseActions.Option chosen = options[choice.option];
-			Decision("Attack: " + chosen.description + " - " + choice.reason + " [" + cost + "]");
+			Decision("Attack: " + chosen.description, choice.reason + " [" + cost + "]");
 			if(chosen.run == null){
 				yield break;
 			}
@@ -363,6 +372,11 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			turnLog = new TurnLog(player);
 		}
 		turnLog.Poll();
+		if(report != null && player.game != null && player.game.gameEnded){
+			// A player loses on reaching level 4; anything else (deck-out, concession) is reported as it is.
+			string result = player.level >= 4 ? "AI lost" : player.opponent.level >= 4 ? "AI won" : "game ended";
+			report.End(result, gameCost);
+		}
 	}
 
 	public override IEnumerator AIClimaxPhase() {
@@ -507,10 +521,12 @@ Climaxes aren't played in the main phase: the climax phase plays the plan's clim
 			.FirstOrDefault();
 	}
 
-	/// <summary>A decision made from the plan: logged and shown in the thoughts window.</summary>
-	private void Decision(string message){
-		Log(message);
-		LLMThoughtsWindow.Instance.AddDecision(message);
+	/// <summary>A decision made from the plan: logged, shown in the thoughts window and added to the game report.</summary>
+	private void Decision(string message, string reason = null){
+		string line = reason == null ? message : message + " - " + reason;
+		Log(line);
+		LLMThoughtsWindow.Instance.AddDecision(line);
+		report?.Decision(message, reason);
 	}
 
 	private void Log(string message){
