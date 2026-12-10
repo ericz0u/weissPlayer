@@ -12,6 +12,9 @@ Made a deck and guide structure for Assault lily, I played a couple games and it
 #### Dec 9 2026 ####
 Added a log function so I can see how its thinking. Very good insights, I saw that some misplays weren't just because it decided wrong but because it didn't know the rules properly. For example in one game it didn't front a 3000 power character into another 3000 power character because it thought neither would be reversed (Both would be reversed.)
 
+#### Dec 8 2026 ####
+Compiled a version and did some playtesting, noticed that there is no timing for the LLM to decide whether to clock, so it reverts to AIversion7 guidance for that. I'm fine with that for now, but later will defintiely want to make changes so that it considers whether to clock intelligently. 
+
 #### Dec 7 2026 ####
 Made some changes to the folder structure. It looks at guides by set rather than a specific deck name for better generalization, added some guides in as a test. Played a couple games and it seems to be playing better? but still making a good amount of general gameplay mistakes. 
 
