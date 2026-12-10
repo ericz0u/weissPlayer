@@ -1,0 +1,18 @@
+// AI decks that use the LLM AI (AIVersion8). Same format as AIData/AIList.txt, but read by the LLM agent mod,
+// so the simulator's own AIList.txt doesn't need editing.
+//   Deck    the deck file name in StreamingAssets/AIDecks (without .txt)
+//   Name    what the AI deck menu shows
+//   File    the fallback AI script the scripted AI (AIVersion7) uses for anything the LLM doesn't decide.
+//           A name like "Shion Aqua AI" means StreamingAssets/AIData/Shion Aqua AI.txt; "LLMAgent:ALL AI" means
+//           StreamingAssets/LLMAgent/AIFiles/ALL AI.txt.
+//   Version must be 8
+
+Deck AI_ShionAqua_LLM
+Name Hololive Shion Aqua (LLM)
+File Shion Aqua AI
+Version 8
+
+Deck AI_ALL_LLM
+Name Assault Lily (LLM)
+File LLMAgent:ALL AI
+Version 8

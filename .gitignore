@@ -1,39 +1,27 @@
-# This repo holds only the LLM AI mod, not the simulator. It lives inside a full simulator
+# This repo holds only the LLM AI mod, not the simulator. It can live inside a full simulator
 # project, so everything is ignored except the mod's own files listed below.
 /*
 !/.gitignore
 !/.gitattributes
 !/README.md
-!/patches/
-/patches/.originals/
 
 !/Assets/
 /Assets/*
-!/Assets/Scripts/
-/Assets/Scripts/*
-!/Assets/Scripts/AI/
-/Assets/Scripts/AI/*
-!/Assets/Scripts/AI/AIVersion8.cs
-!/Assets/Scripts/AI/AIVersion8.cs.meta
-!/Assets/Scripts/AI/LLM/
-!/Assets/Scripts/AI/LLM.meta
+!/Assets/WeissLLMAgent/
+!/Assets/WeissLLMAgent.meta
 
 !/Assets/StreamingAssets/
 /Assets/StreamingAssets/*
-!/Assets/StreamingAssets/DefaultDecks/
-/Assets/StreamingAssets/DefaultDecks/*
-!/Assets/StreamingAssets/DefaultDecks/AI_ShionAqua_LLM.txt
-!/Assets/StreamingAssets/DefaultDecks/AI_ShionAqua_LLM.txt.meta
-!/Assets/StreamingAssets/DefaultDecks/ALL.txt
-!/Assets/StreamingAssets/DefaultDecks/ALL.txt.meta
-!/Assets/StreamingAssets/AIData/
-/Assets/StreamingAssets/AIData/*
-!/Assets/StreamingAssets/AIData/ALL AI.txt
-!/Assets/StreamingAssets/AIData/ALL AI.txt.meta
-!/Assets/StreamingAssets/AIData/LLM/
-!/Assets/StreamingAssets/AIData/LLM.meta
+!/Assets/StreamingAssets/LLMAgent/
+!/Assets/StreamingAssets/LLMAgent.meta
+!/Assets/StreamingAssets/AIDecks/
+/Assets/StreamingAssets/AIDecks/*
+!/Assets/StreamingAssets/AIDecks/AI_ShionAqua_LLM.txt
+!/Assets/StreamingAssets/AIDecks/AI_ShionAqua_LLM.txt.meta
+!/Assets/StreamingAssets/AIDecks/AI_ALL_LLM.txt
+!/Assets/StreamingAssets/AIDecks/AI_ALL_LLM.txt.meta
 # Original guides and blog posts belong to their authors: keep them local.
-/Assets/StreamingAssets/AIData/LLM/**/_sources/
+/Assets/StreamingAssets/LLMAgent/Knowledge/**/_sources/
 
 .DS_Store
 anthropic_api_key.txt
