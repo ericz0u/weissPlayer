@@ -15,7 +15,7 @@ Work through this each turn before writing the plan.
 - At level 2, clocking is a real cost: only do it when the cards are worth it.
 
 ## Level 0
-- Level 0: set up. keep enough level 0s and level 1s for the next turns. Going second, don't overextend (see principles.md). If you have cards that can do self damage for more resources, play those. 
+- Level 0: set up. keep enough level 0s and level 1s for the next turns. Going second, don't overextend (see principles.md). If you have cards that can do self damage for more resources, play those. Consider things like: 1) If your opponent does not level you, will you have level 0 playables in hand. 2) If your opponent has only 1 card in clock, maybe only field two attackers to level lock them at level 0. 3) set up for your level 1 combo if you have the bandwidth
 
 ## Level 1
 - Level 1: your level 1 attackers and their climax combo are the main engine. Build resources and compress your deck. When adding cards, consider what you need for the next turn and try to loop the level 1 combo next turn if possible. 
