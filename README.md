@@ -6,12 +6,17 @@ This repository is a drop-in mod: it contains only the new AI code and its data,
 
 
 ## Changes
+#### Dec 10 2026 ####
+Made a deck and guide structure for Assault lily, I played a couple games and it plays suprisingly well. It was very easy to change the behavior by tweaking some of the guides. One of the games it would side into a bomb to avoid its own character dying, so I put into the main phase prompt that a trade is usually worth it at level 0. It was able to do the correct move the next game. 
+
+#### Dec 9 2026 ####
+Added a log function so I can see how its thinking. Very good insights, I saw that some misplays weren't just because it decided wrong but because it didn't know the rules properly. For example in one game it didn't front a 3000 power character into another 3000 power character because it thought neither would be reversed (Both would be reversed.)
 
 #### Dec 7 2026 ####
 Made some changes to the folder structure. It looks at guides by set rather than a specific deck name for better generalization, added some guides in as a test. Played a couple games and it seems to be playing better? but still making a good amount of general gameplay mistakes. 
 
 #### Dec 6 2026 ####
-Added folder structure to see if that helps with decisions, want to do things like guides by set and guides for each phase of the turn, maybe steps for gameplans at each level as well. Experimenting
+Refactored files to make it easier to drop in, adapted to work on the community enhanced simulator project
 
 
 ## What it does
