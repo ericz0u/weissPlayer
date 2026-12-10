@@ -18,10 +18,10 @@ Work through this each turn before writing the plan.
 - Level 0: set up. keep enough level 0s and level 1s for the next turns. Going second, don't overextend (see principles.md). If you have cards that can do self damage for more resources, play those. 
 
 ## Level 1
-- Level 1: your level 1 attackers and their climax combo are the main engine. Build resources and compress your deck
+- Level 1: your level 1 attackers and their climax combo are the main engine. Build resources and compress your deck. When adding cards, consider what you need for the next turn and try to loop the level 1 combo next turn if possible. 
 
 ## Level 2
-- Level 2: stabilize the board, If you have the extra resources to use early plays, use them, and set up stock and hand for level 3. Watch the opponent's clock: If they have a finisher with high reach then consider leaving them below level 3 (2-5 or so)
+- Level 2: stabilize the board, try to loop your combos and set up stock and hand for level 3. Watch the opponent's clock: If they have a finisher with high reach then consider leaving them below level 3 (2-5 or so). If the opponent has a strong board and they will benefit from keeping it, then consider trying to answer it. 
 
 ## Level 3
 - Level 3: count exactly. Stock and hand for each finisher swing, healers if you're in danger, and the damage needed to win. Plan the order of attacks around the finisher. Consider the attack order, keep in mind that if the opponent has various levels on the board you can side into them (e.g. leaving the level 1 opponent last so you have the option to decide whether to front or side it). If you saw the opponent add a counter that can disrupt your finisher, consider playing around it. If the opponent is very compressed, consider whether it is worth it to decompress them with tools like a stock swap, stock shuffle, or Fumio(shuffling waiting room back to deck). 
